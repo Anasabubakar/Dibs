@@ -49,6 +49,23 @@ def main():
     buttons = tk.Frame(root, bg="#f6f6ef")
     buttons.pack(fill="x", pady=(12, 0))
 
+    def discard_reply():
+        """Drain the single outstanding challenge before allowing another run."""
+        nonlocal waiting
+        try:
+            if not proc.is_alive() or monotonic() >= deadline:
+                raise RuntimeError
+            if not pipe.poll():
+                root.after(25, discard_reply)
+                return
+            if pipe.recv() != "ready":
+                raise RuntimeError
+        except (RuntimeError, OSError, EOFError):
+            status.config(text="Worker unavailable. Restart Dibs.")
+            return
+        waiting = False
+        start.config(state="normal")
+
     def finish(reason="", kind=None):
         nonlocal trial, result
         if kind:
@@ -63,6 +80,9 @@ def main():
         if not reason and result["verdict"] == "Inconclusive":
             reason = "Check spelling and type throughout the run."
         status.config(text=f"{result['verdict']} · {result['verified']}/10 verified\n{reason}")
+
+        if waiting and kind in ("cancelled", "blur"):
+            root.after(25, discard_reply)
 
     def tick():
         nonlocal waiting, deadline
@@ -95,6 +115,8 @@ def main():
 
     def begin():
         nonlocal trial
+        if waiting or trial is not None:
+            return
         entry.config(state="normal")
         entry.delete(0, "end")
         entry.focus_set()
