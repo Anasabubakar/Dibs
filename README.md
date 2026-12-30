@@ -60,7 +60,7 @@ py -3.12 dibs.py
 2. Type the displayed sentence once over ten seconds. Keep the typing field focused. Press Esc to cancel.
 3. Save the optional JSON report. Repeat with the worker covered, then on another Task View desktop. Move it **before** starting. If you already have a second physical or virtual monitor, try that separately.
 
-The selected layout is self-reported. Dibs does not install a display driver or change your monitor settings. If you cancel during a pending worker response and Start stays disabled, reopen Dibs.
+The selected layout is self-reported. Dibs does not install a display driver or change your monitor settings. On the main branch, Stop or a loss of focus ends the run immediately. Start becomes available again once the worker replies. If the worker times out, reopen Dibs. In v0.1.0-alpha.1, you may also need to reopen Dibs after cancelling mid-round.
 
 ## Reading a result
 
