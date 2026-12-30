@@ -1,0 +1,14 @@
+name: Feature idea
+description: Suggest an improvement and a way to test it.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Which task do you want to run while you keep typing?
+    validations:
+      required: true
+  - type: textarea
+    id: success
+    attributes:
+      label: How would we know it worked without stealing focus?

@@ -1,0 +1,17 @@
+name: Bug report
+description: Report a reproducible failure with safe test data.
+labels: [bug]
+body:
+  - type: input
+    id: environment
+    attributes:
+      label: Windows build, Python version and Dibs version
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps, expected behavior and actual result
+      description: Use only disposable data. Remove window titles, private paths and account details.
+    validations:
+      required: true
