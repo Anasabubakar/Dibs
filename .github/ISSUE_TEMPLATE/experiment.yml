@@ -1,0 +1,17 @@
+name: Experiment result
+description: Share a two-window test, including inconclusive runs.
+body:
+  - type: dropdown
+    id: layout
+    attributes:
+      label: Worker layout
+      options: [Visible, Covered, Other Task View desktop, Second physical monitor, Extended virtual monitor, Minimized]
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: Windows version, Dibs version, verified rounds and focus losses
+      description: Include what you observed. Leave out typed text, screenshots and personal data.
+    validations:
+      required: true

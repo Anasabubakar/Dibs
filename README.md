@@ -1,16 +1,58 @@
-# Dibs
+<div align="center">
 
-Can an agent work in one window while you keep typing in another, in the same Windows session?
+<h1>Dibs</h1>
 
-**Experiment 01 · Who gets the next letter?**
+<h3>I call dibs on my keyboard.</h3>
 
-This first test uses a scripted worker and two windows in separate processes. One holds your typing sample. The other creates a fresh challenge in a standard Windows edit control every round. Dibs reads that control, sends a reply directly to it and verifies the result. No global keyboard events, mouse movements or clipboard operations are needed.
+<p>Can an AI agent work in one window while you keep typing in another?<br>
+Dibs is an open-source experiment in sharing one Windows session without fighting over focus.</p>
 
-## Try it on Windows
+<p>
+<a href="https://github.com/Anasabubakar/Dibs/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Anasabubakar/Dibs/ci.yml?branch=main&style=for-the-badge&label=CI&logo=githubactions"></a>
+<a href="https://github.com/Anasabubakar/Dibs/releases"><img alt="Releases" src="https://img.shields.io/github/v/release/Anasabubakar/Dibs?include_prereleases&style=for-the-badge&color=265747"></a>
+<a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-266b86?style=for-the-badge"></a>
+<a href="CONTRIBUTING.md"><img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-408445?style=for-the-badge"></a>
+</p>
+<p>
+<img alt="Windows" src="https://img.shields.io/badge/Windows-11-0078d4?style=flat-square">
+<img alt="Python" src="https://img.shields.io/badge/Python-3.12-3776ab?style=flat-square&logo=python&logoColor=white">
+<img alt="Status" src="https://img.shields.io/badge/Status-Research_preview-764807?style=flat-square">
+</p>
 
-Use Windows 11 with Python 3.12 including Tk. No third-party packages or administrator access required. From the project folder run:
+[Quick start](#quick-start) · [Releases](https://github.com/Anasabubakar/Dibs/releases) · [Roadmap](#roadmap) · [Contribute](CONTRIBUTING.md) · [Report a result](https://github.com/Anasabubakar/Dibs/issues/new/choose)
+
+</div>
+
+## 🔥 News
+
+**Experiment 01 is ready for testing.** A scripted worker answers ten challenges while you type a single sentence. The first question is whether the next letter goes where you intended.
+
+## ✨ Why Dibs?
+
+You give an agent a ten-minute job. A blue border appears. Now you have ten minutes to watch it use your laptop.
+
+What if you could leave it a window and get on with your day? The goal is to keep your files and signed-in apps in one Windows session. A second monitor may keep the agent's window visible, but the keyboard still has to know who gets the next key.
+
+Dibs currently tests one standard Windows text control. ChatGPT integration, browser automation and virtual display management are future experiments.
+
+## 🧪 How it works
+
+| Your window | Worker window | What Dibs checks |
+|---|---|---|
+| You type the sample | A second process creates a fresh challenge | The selected control still belongs to the worker |
+| You keep typing | Dibs writes a reply directly to that control | The reply matches when read back |
+| You finish the sentence | The tenth round ends | Final text, overlapping activity and detected focus losses |
+
+Dibs uses no global keyboard hooks, clipboard paste or mouse injection. Optional JSON reports contain layout, relative timings, counts and verdicts. Your sentence stays out of the report.
+
+<a id="quick-start"></a>
+## 🏁 Quick start
+
+Install Python 3.12 with Tk on Windows 11. Download a [release](https://github.com/Anasabubakar/Dibs/releases), extract it and double-click **Run Dibs.cmd**, or run from source.
 
 ```powershell
+git clone https://github.com/Anasabubakar/Dibs.git
+cd Dibs
 py -3.12 dibs.py
 ```
 
@@ -30,12 +72,34 @@ The report contains relative event times, counts, layout and verdict. Only type 
 
 This measures a standard EDIT control. It does not prove that pixels stay fresh, that every transient focus change was detected, or that Chrome, Electron or ChatGPT's built-in controller can do the same. No AI client is connected yet.
 
-## Checks
+<a id="roadmap"></a>
+## 🗺 Roadmap
 
-Run `python -m unittest -v` for portable scoring tests. On Windows, `python native.py` starts a disposable worker and checks process identity and ten cross-process replies. A headless run can have no foreground window. Human typing and desktop switching require a separate interactive run.
+- [x] Verify targeted replies across processes and build a Windows test bundle.
+- [ ] Compare covered, minimized, Task View and extended-display results on real machines.
+- [ ] Test two tabs in one browser profile with disposable data.
+- [ ] Measure whether a virtual monitor improves rendering with the preview closed.
+- [ ] Connect a supported agent tool and pause on unsupported actions.
 
-## Next experiment
+## 🤝 Pick your first contribution
 
-Compare these results with a browser tab in an existing profile. Record whether progress continues while the window is out of sight. Report failures with Windows build, layout and counts, without personal text or screenshots.
+| Interested in | Start here |
+|---|---|
+| Windows testing | [Share a layout result](https://github.com/Anasabubakar/Dibs/issues/new?template=experiment.yml) |
+| Python | Test timing boundaries in [experiment.py](experiment.py) and [test_experiment.py](test_experiment.py) |
+| Native controls | Review the target checks and timeouts in [native.py](native.py) |
+| Packaging | Reproduce the [build](build.py) and verify its checksum |
 
-[MIT](LICENSE)
+Read the [contribution guide](CONTRIBUTING.md), [code of conduct](CODE_OF_CONDUCT.md) and [security policy](SECURITY.md).
+
+### Contributors
+
+<a href="https://github.com/Anasabubakar/Dibs/graphs/contributors"><img src="https://contrib.rocks/image?repo=Anasabubakar/Dibs" alt="Dibs contributors"></a>
+
+## 📦 Releases and tags
+
+[Release notes](CHANGELOG.md) · [All tags](https://github.com/Anasabubakar/Dibs/tags) · [Manual release checklist](docs/releases.md) · [Build artifacts](https://github.com/Anasabubakar/Dibs/actions/workflows/ci.yml)
+
+## License
+
+[MIT](LICENSE) · Anas Abubakar
