@@ -80,6 +80,32 @@ A pass needs ten verified replies from an unfocused worker, exact text and at le
 
 Use disposable scratchpads only. The extension requests activeTab and scripting when you invoke it. It writes fixed sample lines to the selected top-level textarea and emits input events. Sites can observe or autosave those edits. It skips nonempty fields and forms, leaves partial output in place and never submits. It requires a hidden tab, so two visible windows do not qualify. This experiment uses your browser profile but does not test authenticated apps or connect an AI agent.
 
+## Experiment 04 · Send a draft from an MCP agent
+
+Use a local agent client that supports MCP over stdio. This experiment adds a tool for that client. It does not change ChatGPT's built-in computer control or require a browser login.
+
+1. Load the extension as in Experiment 03, or reload it after pulling these changes. Use version 0.4.0 or later.
+2. In the repository root run `python -m venv .venv`. On Windows run `.venv\Scripts\python.exe -m pip install -r agent/requirements.txt`. On macOS or Linux use `.venv/bin/python` as the interpreter.
+3. Add a stdio server named **dibs** to your agent client. Use the absolute virtual environment Python path as the command and the absolute path to [agent/server.py](agent/server.py) as its only argument. For clients using an mcpServers JSON object, adapt this Windows example.
+
+```json
+{
+  "mcpServers": {
+    "dibs": {
+      "command": "C:/projects/Dibs/.venv/Scripts/python.exe",
+      "args": ["C:/projects/Dibs/agent/server.py"]
+    }
+  }
+}
+```
+
+4. Ask the agent to “Call open_pad once and show me the private link. Wait for me.” Open that link locally in Chrome. Click the empty pad, use the shortcut and switch to the agent tab within 20 seconds. Leave the pad hidden in the same window.
+5. Ask “Check pad_status. When armed, call send_draft with a three-line checklist for testing Dibs, then check pad_status until delivered or stopped.” Return to review. A queued or dispatched result alone does not confirm delivery. If interrupted, check the pad before retrying.
+
+Each link lasts two minutes from creation. Opening another pad replaces the old session. Returning early stops pending writes. A completed edit remains on the page. A closed tab may leave the server waiting until expiry. Keep links and drafts disposable. The link contains a temporary capability that can appear in client logs, chat or browser history. A client with the link can claim the pad. The bridge binds to loopback and sends one draft of up to 2,000 characters. No tool reads the pad or submits its contents.
+
+Run `python checks/agent_smoke.py` in the virtual environment to check stdio and loopback delivery. CI also exercises the real extension in Chrome with a deterministic MCP client.
+
 ## Reading a result
 
 - **Passed** requires 10 verified replies, an exact final sentence, printable key releases within the preceding second of at least two replies, and no detected focus loss.
@@ -98,7 +124,7 @@ This measures a standard EDIT control. It does not prove that pixels stay fresh,
 - [x] Test two tabs in one browser profile with disposable data.
 - [x] Target a selected tab from a browser extension on a script-free page.
 - [ ] Measure whether a virtual monitor improves rendering with the preview closed.
-- [ ] Connect a supported agent tool and pause on unsupported actions.
+- [x] Deliver one draft through local MCP to a selected agent pad.
 
 ## 🤝 Pick your first contribution
 
