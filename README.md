@@ -25,7 +25,7 @@ Dibs is an open-source experiment in sharing one Windows session without fightin
 
 ## 🔥 News
 
-**[Try the selected-tab agent](#existing-tab).** Keep typing while a local MCP agent edits a blank text area in another tab of your current browser.
+**[Try native Windows control](#native-windows).** Leave Notepad in the background and keep typing in your own window. You can also [connect a browser tab](#existing-tab).
 
 ## ✨ Why Dibs?
 
@@ -44,7 +44,23 @@ You should be able to hand an agent one window, swipe to yours and keep working 
 - Does the agent stay inside the target you selected and stop when you take it back?
 - What still needs testing on a physical desktop?
 
-The browser path covers a small part of that goal. Desktop windows, existing files, native dialogs and independent pointer control remain open. The next desktop test should run a real app in a second workspace while someone types in the first. Record focus changes, interrupted actions and session continuity before adding more features.
+The native path now targets a single Notepad window. General file access, arbitrary applications, native dialogs and independent pointer control remain open. Test the same Windows session on a physical desktop before claiming workspace independence.
+
+<a id="native-windows"></a>
+## Experiment 06 · Notepad on another desktop
+
+Install Python 3.12 with Tk on Windows. From a source checkout or the extracted **Dibs-native-Windows** Actions artifact, double-click **Run Dibs Windows.cmd** in the agent folder. You can also run `py -3.12 agent/try_windows.py`. No model or API key is required for the interactive test.
+
+1. Copy the marker from Dibs into a **new blank Notepad window**. Use a separate window with one document. The marker must be the entire document, with no trailing newline. Use disposable text only.
+2. First leave Notepad behind the test window on the same desktop. Press Start and type the sample over ten seconds. Esc stops the trial. Check the ten lines in Notepad.
+3. Repeat with a fresh marker and a fresh document. Press Win+Tab, create Desktop 2 and move only the Notepad window there. Return to Dibs on Desktop 1. Press Start and type again.
+4. Record Windows and Notepad versions, confirmed edits, edits on another desktop, overlap count, exact sentence and any unexpected focus change. Never post the marker or document. A successful cross-desktop trial needs ten confirmed edits on **another** desktop, exact typing, at least two edits near printable key releases and no focus loss. An unknown workspace is inconclusive.
+
+**Use an agent instead.** Install [the MCP dependencies](agent/requirements.txt) in a virtual environment with `python -m pip install -r agent/requirements.txt`. Register a separate local stdio server with the environment's Python executable and the absolute path to [windows_agent.py](agent/windows_agent.py) as the only argument. Ask it to call `prepare_notepad` and wait. Put that marker in a blank Notepad window as above. Switch away and ask it to call `append_notepad` for each paragraph, check `notepad_status`, then call `stop_notepad`. Include line breaks where needed. The first edit replaces the marker. Later edits append to the draft.
+
+The server allows ten edits of up to 1,000 characters each within three minutes. Dibs checks the local contents of candidate Notepad controls for the marker, binds one window and process, and checks its draft before and after writes. The tools return status and counts. They do not save the file or expose document text. Notepad may retain unsaved sessions. Returning focus to the paired window stops work when detected. Focus sampling and edits are not atomic. Check the document if interrupted and never use valuable notes. Unsupported controls, tabbed layouts and elevated windows may fail verification.
+
+The [Windows CI test](checks/notepad.py) uses an MCP client, a real Notepad process and simulated foreground entry updates. It cannot establish physical typing, Windows 11 Task View behavior or control by the built-in ChatGPT desktop agent.
 
 <a id="existing-tab"></a>
 ## Experiment 05 · Use an existing tab
