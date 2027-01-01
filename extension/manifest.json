@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Dibs · One tab",
-  "description": "Run a ten-step background typing test in the empty text area you select.",
-  "version": "0.3.0",
+  "description": "Receive a local MCP draft or run a background typing test in a selected text area.",
+  "version": "0.4.0",
   "permissions": ["activeTab", "scripting"],
   "background": {"service_worker": "action.js"},
   "action": {"default_title": "Dibs · Arm or cancel the selected text area"},
