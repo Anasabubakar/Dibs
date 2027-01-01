@@ -1,4 +1,5 @@
 """Run as a local MCP stdio server with python agent/server.py."""
+from secrets import token_hex
 from threading import Thread
 
 from mcp.server.fastmcp import FastMCP
@@ -11,7 +12,7 @@ mcp = FastMCP("Dibs")
 @mcp.tool()
 def open_pad() -> str:
     """Create a private local pad link. Show it to the user. Replaces any pending pad."""
-    return f"http://{server.host}/agent.html#{server.bridge.prepare()}"
+    return f"http://{server.host}/agent.html?pad={token_hex(8)}#{server.bridge.prepare()}"
 
 
 @mcp.tool()
