@@ -33,7 +33,7 @@ You give an agent a ten-minute job. A blue border appears. Now you have ten minu
 
 What if you could leave it a window and get on with your day? The goal is to keep your files and signed-in apps in one Windows session. A second monitor may keep the agent's window visible, but the keyboard still has to know who gets the next key.
 
-Dibs currently tests one standard Windows text control. ChatGPT integration, browser automation and virtual display management are future experiments.
+Dibs tests a Windows text control and two cooperating local browser tabs. ChatGPT integration, browser automation and virtual display management are future experiments.
 
 ## 🧪 How it works
 
@@ -62,6 +62,14 @@ py -3.12 dibs.py
 
 The selected layout is self-reported. Dibs does not install a display driver or change your monitor settings. On the main branch, Stop or a loss of focus ends the run immediately. Start becomes available again once the worker replies. If the worker times out, reopen Dibs. In v0.1.0-alpha.1, you may also need to reopen Dibs after cancelling mid-round.
 
+## Experiment 02 · Two browser tabs
+
+From the repository root run `python -m http.server 8765 --bind 127.0.0.1 --directory browser` and open `http://127.0.0.1:8765/`. This experiment ships in source only. Open the worker once, return to the first tab and press Start. Type the sample over ten seconds. Stop the server with Ctrl+C when finished.
+
+Both pages cooperate through BroadcastChannel. The worker reads a random marker from local storage, updates its own field without requesting focus and replies with the value. The typing tab removes the marker when the trial ends. A crash can leave a random marker behind. Only use disposable sample text.
+
+A pass needs ten verified replies from an unfocused worker, exact text and at least two replies within one second of input. Hidden counts replies where the browser reported the worker tab hidden. A separate visible window can be unfocused too. This tests same-origin storage and scripted form updates. Existing logins, unrelated sites and desktop input routing remain untested.
+
 ## Reading a result
 
 - **Passed** requires 10 verified replies, an exact final sentence, printable key releases within the preceding second of at least two replies, and no detected focus loss.
@@ -77,7 +85,7 @@ This measures a standard EDIT control. It does not prove that pixels stay fresh,
 
 - [x] Verify targeted replies across processes and build a Windows test bundle.
 - [ ] Compare covered, minimized, Task View and extended-display results on real machines.
-- [ ] Test two tabs in one browser profile with disposable data.
+- [x] Test two tabs in one browser profile with disposable data.
 - [ ] Measure whether a virtual monitor improves rendering with the preview closed.
 - [ ] Connect a supported agent tool and pause on unsupported actions.
 
