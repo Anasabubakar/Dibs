@@ -14,7 +14,13 @@ def exercise(browser, url):
         page.click("#open")
     worker = opened.value
     worker.wait_for_load_state()
+    # Playwright normally gives every page synthetic focus, even hidden tabs.
+    for tab in (worker, page):
+        session = context.new_cdp_session(tab)
+        session.send("Emulation.setFocusEmulationEnabled", {"enabled": False})
     page.bring_to_front()
+    page.wait_for_function("document.hasFocus()")
+    worker.wait_for_function("document.hidden && !document.hasFocus()", polling=100)
     start = page.locator("#start")
     field = page.locator("#typing")
     status = page.locator("[role=status]")
