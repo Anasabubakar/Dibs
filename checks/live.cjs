@@ -50,12 +50,18 @@ async function run() {
     await human.bringToFront();
     await human.click('#notes');
     const sentence = 'The keyboard still belongs to me.';
+    await human.evaluate(() => {
+      document.addEventListener('mousemove', e => { window.pointerX = e.clientX; });
+    });
+    let x = 100;
     for (const char of sentence) {
+      await human.mouse.move(++x, 140);
       assert(await human.evaluate(() => document.hasFocus() && document.activeElement.id === 'notes'));
       await human.keyboard.type(char);
       await wait(160);
     }
     assert.equal(await human.$eval('#notes', el => el.value), sentence);
+    assert.equal(await human.evaluate(() => window.pointerX), x);
     await target.waitForFunction(() => document.querySelector('#notes').value === 'Revised draft',
       {polling:200,timeout:12000});
     assert.equal(await target.$eval('#other', el => el.value),'');
