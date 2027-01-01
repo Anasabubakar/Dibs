@@ -1,56 +1,60 @@
-"""Run under Xvfb with installed Chrome and Playwright."""
+"""Run in headed Chrome under Xvfb with Selenium and ChromeDriver."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
+from time import sleep
 
-from playwright.sync_api import expect, sync_playwright
+from selenium import webdriver
+from selenium.webdriver.common.action_chains import ActionChains
+from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys
+from selenium.webdriver.support.ui import WebDriverWait
 
 
-def exercise(browser, url):
-    context = browser.new_context()
-    page = context.new_page()
-    page.goto(url)
-    with context.expect_page() as opened:
-        page.click("#open")
-    worker = opened.value
-    worker.wait_for_load_state()
-    # Playwright normally gives every page synthetic focus, even hidden tabs.
-    for tab in (worker, page):
-        session = context.new_cdp_session(tab)
-        session.send("Emulation.setFocusEmulationEnabled", {"enabled": False})
-    page.bring_to_front()
-    page.wait_for_function("document.hasFocus()")
-    worker.wait_for_function("document.hidden && !document.hasFocus()", polling=100)
-    start = page.locator("#start")
-    field = page.locator("#typing")
-    status = page.locator("[role=status]")
+def exercise(driver, url):
+    wait = WebDriverWait(driver, 15)
+    driver.get(url)
+    original = driver.current_window_handle
+    driver.find_element(By.ID, "open").click()
+    wait.until(lambda d: len(d.window_handles) == 2)
+    worker = next(handle for handle in driver.window_handles if handle != original)
+    driver.switch_to.window(original)
+    start = driver.find_element(By.ID, "start")
+    field = driver.find_element(By.ID, "typing")
+    status = driver.find_element(By.CSS_SELECTOR, "[role=status]")
+    wait.until(lambda d: start.is_enabled())
     start.click()
-    field.press("Escape")
-    expect(status).to_contain_text("Stopped")
+    field.send_keys(Keys.ESCAPE)
+    assert "Stopped" in status.text
     start.click()
-    field.press("Tab")
-    expect(status).to_contain_text("Interrupted")
+    field.send_keys(Keys.TAB)
+    assert "Interrupted" in status.text
     start.click()
-    sample = page.locator("#sample").inner_text()
-    page.keyboard.type(sample, delay=225)
-    expect(status).to_contain_text("Passed", timeout=15000)
-    expect(field).to_have_value(sample)
-    expect(worker.locator("#reply")).to_have_value("Round 10")
-    assert page.evaluate("localStorage.length") == 0
-    print(status.inner_text())
-    worker.close()
+    sample = driver.find_element(By.ID, "sample").text
+    for char in sample:
+        assert driver.switch_to.active_element == field
+        ActionChains(driver).send_keys(char).perform()
+        sleep(0.18)
+    wait.until(lambda d: "Passed" in status.text, "Unexpected trial result")
+    print(status.text)
+    assert "10 hidden" in status.text
+    assert field.get_property("value") == sample
+    assert driver.execute_script("return localStorage.length") == 0
+    driver.switch_to.window(worker)
+    assert driver.find_element(By.ID, "reply").get_property("value") == "Round 10"
+    driver.close()
+    driver.switch_to.window(original)
     start.click()
-    expect(status).to_contain_text("timed out", timeout=8000)
-    expect(start).to_be_enabled()
-    context.close()
+    wait.until(lambda d: "timed out" in status.text)
+    assert start.is_enabled()
 
 
 if __name__ == "__main__":
     handler = partial(SimpleHTTPRequestHandler, directory="browser")
-    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright() as pw:
+    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
         Thread(target=server.serve_forever, daemon=True).start()
         try:
-            with pw.chromium.launch(channel="chrome", headless=False) as browser:
-                exercise(browser, f"http://127.0.0.1:{server.server_port}/")
+            with webdriver.Chrome() as chrome:
+                exercise(chrome, f"http://127.0.0.1:{server.server_port}/")
         finally:
             server.shutdown()
