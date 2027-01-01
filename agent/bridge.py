@@ -80,7 +80,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.headers.get("Host") != self.server.host:
             return self.send_error(403)
-        if self.path == "/agent.html":
+        if self.path.partition("?")[0] == "/agent.html":
             return self.reply(PAD, "text/html; charset=utf-8")
         if self.path not in ("/poll", "/stop", "/ack"):
             return self.send_error(404)
