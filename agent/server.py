@@ -27,6 +27,24 @@ def send_draft(text: str) -> str:
     return server.bridge.send(text)
 
 
+@mcp.tool()
+def connect_tab() -> str:
+    """Show the user this private setup link once. Replaces any pending session."""
+    return f"http://{server.host}/connect.html?id={token_hex(8)}#{server.bridge.prepare(live=True)}"
+
+
+@mcp.tool()
+def edit_tab(operation: str, text: str) -> str:
+    """Append or replace Dibs' own draft. Use append or replace. Check tab_progress before retrying."""
+    return server.bridge.send(text, operation)
+
+
+@mcp.tool()
+def tab_progress() -> str:
+    """Check state and acknowledged edit count. Only queue another edit when armed."""
+    return server.bridge.progress()
+
+
 if __name__ == "__main__":
     with make_server() as server:
         Thread(target=server.serve_forever, daemon=True).start()

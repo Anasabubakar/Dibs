@@ -1,14 +1,31 @@
 {
   "manifest_version": 3,
-  "name": "Dibs · One tab",
-  "description": "Receive a local MCP draft or run a background typing test in a selected text area.",
-  "version": "0.4.0",
-  "permissions": ["activeTab", "scripting"],
-  "background": {"service_worker": "action.js"},
-  "action": {"default_title": "Dibs · Arm or cancel the selected text area"},
+  "name": "Dibs \u00b7 One tab",
+  "description": "Let a local agent edit one selected blank text area while you work in another tab.",
+  "version": "0.5.0",
+  "permissions": [
+    "activeTab",
+    "scripting"
+  ],
+  "background": {
+    "service_worker": "action.js"
+  },
+  "action": {
+    "default_title": "Dibs \u00b7 Arm or cancel the selected text area"
+  },
   "commands": {
     "_execute_action": {
-      "suggested_key": {"default": "Ctrl+Shift+Y", "mac": "Command+Shift+Y"}
+      "suggested_key": {
+        "default": "Ctrl+Shift+Y",
+        "mac": "Command+Shift+Y"
+      }
+    },
+    "select-target": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+L",
+        "mac": "Command+Shift+L"
+      },
+      "description": "Select a blank text area for the paired agent"
     }
   }
 }

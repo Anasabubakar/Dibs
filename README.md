@@ -25,7 +25,7 @@ Dibs is an open-source experiment in sharing one Windows session without fightin
 
 ## 🔥 News
 
-**Experiment 01 is ready for testing.** A scripted worker answers ten challenges while you type a single sentence. The first question is whether the next letter goes where you intended.
+**[Try the selected-tab agent](#existing-tab).** Keep typing while a local MCP agent edits a blank text area in another tab of your current browser.
 
 ## ✨ Why Dibs?
 
@@ -34,6 +34,35 @@ You give an agent a ten-minute job. A blue border appears. Now you have ten minu
 What if you could leave it a window and get on with your day? The goal is to keep your files and signed-in apps in one Windows session. A second monitor may keep the agent's window visible, but the keyboard still has to know who gets the next key.
 
 Dibs tests Windows controls, cooperating tabs and a selected tab through a Chrome extension. ChatGPT integration and virtual display management are future experiments.
+
+## What counts as progress?
+
+You should be able to hand an agent one window, swipe to yours and keep working on the same computer. Every new control method must answer four questions.
+
+- Can the agent work inside an existing app session without another login or a copied profile?
+- Can you type and move the pointer in your own window without either side interrupting the other?
+- Does the agent stay inside the target you selected and stop when you take it back?
+- What still needs testing on a physical desktop?
+
+The browser path covers a small part of that goal. Desktop windows, existing files, native dialogs and independent pointer control remain open. The next desktop test should run a real app in a second workspace while someone types in the first. Record focus changes, interrupted actions and session continuity before adding more features.
+
+<a id="existing-tab"></a>
+## Experiment 05 · Use an existing tab
+
+Use the [local MCP setup](#experiment-04--send-a-draft-from-an-mcp-agent) below and reload extension version 0.5.0. Leave the server running. Use an empty, disposable, standalone textarea in an already-open tab. The site can read and autosave any edits. Avoid sensitive pages.
+
+1. Ask your agent to call `connect_tab` once and show the private setup link. Open it locally in the same Chrome profile.
+2. Press **Ctrl+Shift+Y** on the setup page. Leave it open after it says **Paired**.
+3. Click the empty text area in your chosen tab and press **Ctrl+Shift+L**. On Mac use Command instead of Ctrl. Check `chrome://extensions/shortcuts` if a shortcut is taken.
+4. When Dibs prompts you, switch tabs in that same window. Keep working. The target must be hidden. Ask the agent to follow this example.
+
+> Wait for tab_progress to say armed. Use edit_tab to append “First”, append “ draft”, then replace the draft with “Revised draft”. After each step, wait for the confirmed count to increase and the state to return to armed. If it stops, do not retry.
+
+5. Return to the target to stop and review. Closing the setup page also disconnects the agent. Previous edits remain. A fresh connection requires a new link and an empty field.
+
+One session lasts at most two minutes and accepts up to ten edits of 2,000 characters each. The agent receives counts and state. It cannot read the page, click, submit or select a different target through these tools. Forms, rich editors, iframes and visible second windows are outside this test. If the site replaces the field or changes its value, Dibs stops on the next check.
+
+The [Chrome test](checks/live.cjs) uses two tabs with a disposable local sign-in and the [MCP client](checks/live.py). This does not establish compatibility with any particular third-party account or ChatGPT's built-in computer control.
 
 ## 🧪 How it works
 
@@ -125,6 +154,7 @@ This measures a standard EDIT control. It does not prove that pixels stay fresh,
 - [x] Target a selected tab from a browser extension on a script-free page.
 - [ ] Measure whether a virtual monitor improves rendering with the preview closed.
 - [x] Deliver one draft through local MCP to a selected agent pad.
+- [x] Connect to an existing tab and verify multiple edits against a disposable sign-in.
 
 ## 🤝 Pick your first contribution
 

@@ -9,6 +9,9 @@ from time import monotonic
 PAD = Path(__file__).with_name("pad.html").read_bytes()
 
 
+CONNECT = Path(__file__).with_name("connect.html").read_bytes()
+
+
 class Bridge:
     def __init__(self):
         self.lock = Lock()
@@ -17,8 +20,10 @@ class Bridge:
         self.draft = ""
         self.until = 0
 
-    def prepare(self):
+    def prepare(self, live=False):
         with self.lock:
+            self.live = live
+            self.count = 0
             self.key = token_urlsafe(32)
             self.state = "waiting"
             self.client = None
@@ -39,11 +44,19 @@ class Bridge:
             self.expire()
             return self.state
 
-    def send(self, text):
+    def progress(self):
+        with self.lock:
+            self.expire()
+            return f"{self.state} ({getattr(self, 'count', 0)} confirmed)"
+
+    def send(self, text, operation=None):
         with self.lock:
             self.expire()
             if self.state != "armed":
                 return "Rejected. Pad state is " + self.state
+            if self.live != (operation is not None) or operation not in (None, "append", "replace"):
+                return "Rejected. Wrong session or operation."
+            self.operation = operation
             if not text.strip() or len(text) > 2000 or "\x00" in text:
                 return "Rejected. Supply 1–2000 characters of plain text."
             self.draft = text.replace("\r\n", "\n").replace("\r", "\n")
@@ -63,10 +76,16 @@ class Bridge:
             if op == "stop":
                 self.finish("stopped")
             elif op == "ack" and self.state == "dispatched":
-                self.finish("delivered")
+                self.count += 1
+                if self.live and self.count < 10:
+                    self.state = "armed"
+                else:
+                    self.finish("delivered")
             elif op == "poll" and self.state == "queued":
                 self.state = "dispatched"
                 draft, self.draft = self.draft, ""
+                if self.live:
+                    return {"text": draft, "operation": self.operation, "number": self.count + 1}
                 return {"text": draft}
             elif op != "poll":
                 return None
@@ -80,6 +99,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.headers.get("Host") != self.server.host:
             return self.send_error(403)
+        if self.path.partition("?")[0] == "/connect.html":
+            return self.reply(CONNECT, "text/html; charset=utf-8")
         if self.path.partition("?")[0] == "/agent.html":
             return self.reply(PAD, "text/html; charset=utf-8")
         if self.path not in ("/poll", "/stop", "/ack"):
