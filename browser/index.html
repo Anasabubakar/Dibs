@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dibs · Two tabs</title>
+<link rel="stylesheet" href="style.css">
+<main>
+  <small>DIBS &nbsp; / &nbsp; EXPERIMENT 02</small>
+  <h1>Keep the keyboard.</h1>
+  <p>Open a worker, return here and press Start. Type the sample once over ten seconds while the other tab updates its own form.</p>
+  <a id="open" target="_blank" rel="noopener">Open worker tab ↗</a>
+  <label for="typing" id="sample">My keyboard stays with me.</label>
+  <input id="typing" autocomplete="off" spellcheck="false" disabled>
+  <progress max="10" value="0" aria-label="Verified replies"></progress>
+  <button id="start" disabled>Start</button>
+  <button id="stop" disabled>Stop</button>
+  <p role="status">Waiting for a worker</p>
+  <footer>Local test · Use only the sample. Your text stays in this tab.</footer>
+</main>
+<script type="module" src="controller.js"></script>
+</html>
