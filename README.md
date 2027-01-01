@@ -33,7 +33,7 @@ You give an agent a ten-minute job. A blue border appears. Now you have ten minu
 
 What if you could leave it a window and get on with your day? The goal is to keep your files and signed-in apps in one Windows session. A second monitor may keep the agent's window visible, but the keyboard still has to know who gets the next key.
 
-Dibs tests a Windows text control and two cooperating local browser tabs. ChatGPT integration, browser automation and virtual display management are future experiments.
+Dibs tests Windows controls, cooperating tabs and a selected tab through a Chrome extension. ChatGPT integration and virtual display management are future experiments.
 
 ## 🧪 How it works
 
@@ -70,6 +70,16 @@ Both pages cooperate through BroadcastChannel. The worker reads a random marker 
 
 A pass needs ten verified replies from an unfocused worker, exact text and at least two replies within one second of input. Hidden counts replies where the browser reported the worker tab hidden. A separate visible window can be unfocused too. This tests same-origin storage and scripted form updates. Existing logins, unrelated sites and desktop input routing remain untested.
 
+## Experiment 03 · Choose a tab
+
+1. From the source checkout, open `chrome://extensions`, turn on Developer mode and select **Load unpacked**. Pick the [extension](extension) folder.
+2. Run `python -m http.server 8765 --bind 127.0.0.1 --directory browser`. Open `http://127.0.0.1:8765/scratch.html` twice in the same Chrome window.
+3. Click the empty pad in one tab and press **Ctrl+Shift+Y** (**Command+Shift+Y** on Mac). If the shortcut is taken, assign it in `chrome://extensions/shortcuts`.
+4. When the Dibs notice appears, switch to the other tab within 20 seconds. Type there for about 15 seconds. Return to the first tab and look for ten numbered lines. Returning early stops the run. Press Escape before switching to cancel.
+5. Close the pads, stop the server with Ctrl+C and remove the unpacked extension when done.
+
+Use disposable scratchpads only. The extension requests activeTab and scripting when you invoke it. It writes fixed sample lines to the selected top-level textarea and emits input events. Sites can observe or autosave those edits. It skips nonempty fields and forms, leaves partial output in place and never submits. It requires a hidden tab, so two visible windows do not qualify. This experiment uses your browser profile but does not test authenticated apps or connect an AI agent.
+
 ## Reading a result
 
 - **Passed** requires 10 verified replies, an exact final sentence, printable key releases within the preceding second of at least two replies, and no detected focus loss.
@@ -86,6 +96,7 @@ This measures a standard EDIT control. It does not prove that pixels stay fresh,
 - [x] Verify targeted replies across processes and build a Windows test bundle.
 - [ ] Compare covered, minimized, Task View and extended-display results on real machines.
 - [x] Test two tabs in one browser profile with disposable data.
+- [x] Target a selected tab from a browser extension on a script-free page.
 - [ ] Measure whether a virtual monitor improves rendering with the preview closed.
 - [ ] Connect a supported agent tool and pause on unsupported actions.
 
