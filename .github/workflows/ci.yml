@@ -85,6 +85,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: python native.py
+      - run: python -m pip install -r agent/requirements.txt
+      - run: python checks/notepad.py
   package:
     name: Windows build
     runs-on: windows-latest
