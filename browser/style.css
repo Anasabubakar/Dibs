@@ -1,0 +1,12 @@
+:root {font: 18px/1.5 system-ui; color:#153931; background:#f6f6ee; accent-color:#14624e}
+main {max-width:32rem; margin:8vh auto; padding:1rem}
+small, footer {font-size:.8rem; color:#48665e}
+small {font-weight:700; letter-spacing:.1em}
+h1 {font-size:clamp(2rem,6vw,3rem); line-height:1.1; letter-spacing:-.05em; margin:.4em 0}
+a {color:#10634f; text-underline-offset:.2em}
+label {display:block; margin:2em 0 .5em; font:600 1.1rem monospace}
+input,progress {box-sizing:border-box; width:100%; margin-bottom:1rem}
+input,button {font:inherit; border:1px solid #86a097; border-radius:.4rem; padding:.7em}
+button {cursor:pointer; padding:.55em 1.4em; background:#163c32; color:white}
+button:disabled {opacity:.45; cursor:default}
+[role=status] {font-weight:600; min-height:3em}
