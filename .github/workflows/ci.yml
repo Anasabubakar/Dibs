@@ -139,7 +139,8 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r agent/requirements.txt
       - run: xvfb-run -a python checks/agent_smoke.py --chrome
-      - run: cd extension && zip ../Dibs-extension.zip manifest.json action.js probe.js
+      - run: xvfb-run -a python checks/live.py
+      - run: cd extension && zip ../Dibs-extension.zip manifest.json action.js probe.js relay.js target.js
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Dibs-extension
