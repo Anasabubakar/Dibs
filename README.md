@@ -72,7 +72,7 @@ A pass needs ten verified replies from an unfocused worker, exact text and at le
 
 ## Experiment 03 · Choose a tab
 
-1. From the source checkout, open `chrome://extensions`, turn on Developer mode and select **Load unpacked**. Pick the [extension](extension) folder.
+1. From the source checkout, open `chrome://extensions`, turn on Developer mode and select **Load unpacked**. Pick the `extension` folder containing [manifest.json](extension/manifest.json).
 2. Run `python -m http.server 8765 --bind 127.0.0.1 --directory browser`. Open `http://127.0.0.1:8765/scratch.html` twice in the same Chrome window.
 3. Click the empty pad in one tab and press **Ctrl+Shift+Y** (**Command+Shift+Y** on Mac). If the shortcut is taken, assign it in `chrome://extensions/shortcuts`.
 4. When the Dibs notice appears, switch to the other tab within 20 seconds. Type there for about 15 seconds. Return to the first tab and look for ten numbered lines. Returning early stops the run. Press Escape before switching to cancel.
