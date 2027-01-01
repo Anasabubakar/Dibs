@@ -6,22 +6,25 @@ const {setTimeout: wait} = require('node:timers/promises');
 const puppeteer = require('puppeteer');
 
 async function run() {
-  const links = createInterface({input: process.stdin});
   const browser = await puppeteer.launch({
     headless:false, enableExtensions:true, pipe:true, protocolTimeout:15000,
     args:['--no-sandbox', '--load-extension=' + resolve('extension')]
   });
+  const links = createInterface({input: process.stdin});
+  const pending = links[Symbol.asyncIterator]();
   try {
     const user = await browser.newPage();
     await user.setContent('<textarea></textarea>');
     const pad = await browser.newPage();
     let first = true;
-    for await (const link of links) {
+    for await (const link of pending) {
+      console.log('Opening local pad');
       await pad.goto(link);
       await pad.bringToFront();
       await pad.click('#pad');
       execFileSync('xdotool', ['key', '--clearmodifiers', 'ctrl+shift+y']);
       await pad.waitForFunction(() => document.querySelector('[role=status]')?.textContent.includes('Switch tabs'));
+      console.log('Switching to foreground typing tab');
       await user.bringToFront();
       await user.click('textarea');
       if (first) {
