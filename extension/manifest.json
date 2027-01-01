@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Dibs · One tab",
+  "description": "Run a ten-step background typing test in the empty text area you select.",
+  "version": "0.3.0",
+  "permissions": ["activeTab", "scripting"],
+  "background": {"service_worker": "action.js"},
+  "action": {"default_title": "Dibs · Arm or cancel the selected text area"},
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {"default": "Ctrl+Shift+Y", "mac": "Command+Shift+Y"}
+    }
+  }
+}
